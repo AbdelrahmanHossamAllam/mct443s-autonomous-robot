@@ -2,7 +2,7 @@
 <package format="3">
   <name>obstacle_detection</name>
   <version>0.1.0</version>
-  <description>Filtered obstacle distances from the ultrasonics</description>
+  <description>Filtered obstacle distance from the ultrasonic</description>
   <maintainer email="team@example.com">MCT443s team</maintainer>
   <license>MIT</license>
   <exec_depend>rclpy</exec_depend>
