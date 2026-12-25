@@ -14,7 +14,7 @@ setup(
     zip_safe=True,
     maintainer='MCT443s team',
     maintainer_email='team@example.com',
-    description='Filtered obstacle distances from the ultrasonics',
+    description='Filtered obstacle distance from the ultrasonic',
     license='MIT',
     entry_points={'console_scripts': [
         'obstacle_detection_node = obstacle_detection.obstacle_detection_node:main',

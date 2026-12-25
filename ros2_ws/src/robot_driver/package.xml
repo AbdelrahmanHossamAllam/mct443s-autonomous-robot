@@ -2,7 +2,7 @@
 <package format="3">
   <name>robot_driver</name>
   <version>0.1.0</version>
-  <description>Motor commands and wheel odometry</description>
+  <description>Motor commands, wheel odometry, ESP32 link and webcam</description>
   <maintainer email="team@example.com">MCT443s team</maintainer>
   <license>MIT</license>
   <exec_depend>rclpy</exec_depend>

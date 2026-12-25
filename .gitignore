@@ -5,9 +5,11 @@ log/
 __pycache__/
 *.pyc
 
-# Only the README is public; every other note stays on this computer
+# Only these notes are public; every other note stays on this computer
 *.md
 !/README.md
+!/docs/REAL_ROBOT.md
+!/results/README.md
 
 # Internal or course files
 backup_3_ultrasonics/
