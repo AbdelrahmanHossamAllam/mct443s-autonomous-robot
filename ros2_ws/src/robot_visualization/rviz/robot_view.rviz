@@ -1,0 +1,78 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+    Splitter Ratio: 0.5
+Visualization Manager:
+  Class: ""
+  Enabled: true
+  Global Options:
+    Background Color: 60; 60; 60
+    Fixed Frame: odom
+    Frame Rate: 30
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Enabled: true
+      Cell Size: 0.5
+      Plane Cell Count: 40
+      Alpha: 0.3
+      Color: 160; 160; 160
+      Plane: XY
+    - Class: rviz_default_plugins/RobotModel
+      Name: Robot
+      Enabled: true
+      Alpha: 1
+      Description Source: Topic
+      Description Topic: {Value: /robot_description, Depth: 1, Reliability Policy: Reliable, Durability Policy: Transient Local, History Policy: Keep Last}
+      Visual Enabled: true
+      Collision Enabled: false
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Tape and obstacles
+      Enabled: true
+      Topic: {Value: /environment/markers, Depth: 5, Reliability Policy: Reliable, Durability Policy: Volatile, History Policy: Keep Last}
+    - Class: rviz_default_plugins/PointStamped
+      Name: Pure Pursuit aim point
+      Enabled: true
+      Color: 255; 0; 255
+      Radius: 0.03
+      History Length: 1
+      Alpha: 1
+      Topic: {Value: /motion/aim_point, Depth: 5, Reliability Policy: Reliable, Durability Policy: Volatile, History Policy: Keep Last}
+    - Class: rviz_default_plugins/Range
+      Name: Ultrasonic front
+      Enabled: true
+      Alpha: 0.3
+      Buffer Length: 1
+      Color: 80; 160; 255
+      Topic: {Value: /ultrasonic/front, Depth: 5, Reliability Policy: Reliable, Durability Policy: Volatile, History Policy: Keep Last}
+    - Class: rviz_default_plugins/Image
+      Name: Camera
+      Enabled: true
+      Normalize Range: true
+      Max Value: 1
+      Min Value: 0
+      Median window: 5
+      Topic: {Value: /camera/image_raw, Depth: 1, Reliability Policy: Reliable, Durability Policy: Volatile, History Policy: Keep Last}
+    - Class: rviz_default_plugins/Image
+      Name: Detected tape (top view)
+      Enabled: true
+      Normalize Range: true
+      Max Value: 1
+      Min Value: 0
+      Median window: 5
+      Topic: {Value: /lane/debug_image, Depth: 1, Reliability Policy: Reliable, Durability Policy: Volatile, History Policy: Keep Last}
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+  Views:
+    Current:
+      Class: rviz_default_plugins/ThirdPersonFollower
+      Name: Follow robot
+      Target Frame: base_footprint
+      Distance: 2
+      Pitch: 0.7
+      Yaw: 3.14159
+      Focal Point: {X: 0.4, Y: 0, Z: 0}
+      Near Clip Distance: 0.01
+Window Geometry:
+  Width: 1400
+  Height: 850

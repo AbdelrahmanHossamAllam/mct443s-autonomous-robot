@@ -1,0 +1,226 @@
+<?xml version="1.0"?>
+<robot name="amr" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="params" default="$(find robot_description)/config/robot_params.yaml"/>
+  <xacro:property name="p" value="${xacro.load_yaml('$(arg params)')}"/>
+  <xacro:property name="ch" value="${p['chassis']}"/>
+  <xacro:property name="wh" value="${p['wheels']}"/>
+  <xacro:property name="ca" value="${p['caster']}"/>
+  <xacro:property name="ms" value="${p['mass']}"/>
+  <xacro:property name="mo" value="${p['motor']}"/>
+  <xacro:property name="cam" value="${p['camera']}"/>
+  <xacro:property name="im" value="${p['imu']}"/>
+  <xacro:property name="us" value="${p['ultrasonic']}"/>
+  <xacro:property name="no" value="${p['noise']}"/>
+  <xacro:property name="T" value="${ch['plate_thickness']}"/>
+  <!-- distance from one plate to the next -->
+  <xacro:property name="pitch_z" value="${(ch['height'] - T)/2}"/>
+  <xacro:property name="bottom_mass" value="${ms['total'] - 2*ms['wheel'] - ms['caster'] - ms['middle_layer'] - ms['top_layer']}"/>
+  <!-- base_link is at axle height, so heights from the floor subtract R -->
+  <xacro:property name="R" value="${wh['radius']}"/>
+
+  <material name="blue"><color rgba="0.1 0.3 0.7 1"/></material>
+  <material name="dark"><color rgba="0.15 0.15 0.15 1"/></material>
+  <material name="white"><color rgba="0.9 0.9 0.9 1"/></material>
+
+  <!-- base_footprint: on the floor, below the middle of the rear axle -->
+  <link name="base_footprint"/>
+  <joint name="base_joint" type="fixed">
+    <parent link="base_footprint"/><child link="base_link"/>
+    <origin xyz="0 0 ${R}"/>
+  </joint>
+
+  <link name="base_link"/>
+
+  <xacro:macro name="layer" params="name level mass">
+    <link name="${name}_layer">
+      <visual>
+        <geometry><box size="${ch['length']} ${ch['width']} ${T}"/></geometry><material name="blue"/>
+      </visual>
+      <collision>
+        <geometry><box size="${ch['length']} ${ch['width']} ${T}"/></geometry>
+      </collision>
+      <!-- The parts carried by each plate count as weight about 2 cm above it -->
+      <inertial>
+        <origin xyz="0 0 0.02"/>
+        <mass value="${mass}"/>
+        <inertia ixx="${mass*(ch['width']**2 + 0.04**2)/12}" ixy="0" ixz="0"
+                 iyy="${mass*(ch['length']**2 + 0.04**2)/12}" iyz="0"
+                 izz="${mass*(ch['length']**2 + ch['width']**2)/12}"/>
+      </inertial>
+    </link>
+    <joint name="${name}_layer_joint" type="fixed">
+      <parent link="base_link"/><child link="${name}_layer"/>
+      <origin xyz="${ch['length']/2 - ch['axle_to_back']} 0 ${ch['ground_clearance'] + T/2 + level*pitch_z - R}"/>
+    </joint>
+  </xacro:macro>
+  <xacro:layer name="bottom" level="0" mass="${bottom_mass}"/>
+  <xacro:layer name="middle" level="1" mass="${ms['middle_layer']}"/>
+  <xacro:layer name="top" level="2" mass="${ms['top_layer']}"/>
+
+  <!-- Four support beams going through all the layers -->
+  <xacro:macro name="beam" params="name x y">
+    <link name="beam_${name}">
+      <visual>
+        <geometry><box size="${ch['beam_size']} ${ch['beam_size']} ${ch['height']}"/></geometry><material name="dark"/>
+      </visual>
+    </link>
+    <joint name="beam_${name}_joint" type="fixed">
+      <parent link="base_link"/><child link="beam_${name}"/>
+      <origin xyz="${x} ${y} ${ch['ground_clearance'] + ch['height']/2 - R}"/>
+    </joint>
+  </xacro:macro>
+  <xacro:beam name="front_left" x="${ch['beam_front_x']}" y="${ch['beam_y']}"/>
+  <xacro:beam name="front_right" x="${ch['beam_front_x']}" y="${-ch['beam_y']}"/>
+  <xacro:beam name="back_left" x="${ch['beam_back_x']}" y="${ch['beam_y']}"/>
+  <xacro:beam name="back_right" x="${ch['beam_back_x']}" y="${-ch['beam_y']}"/>
+
+  <xacro:macro name="wheel" params="side sign">
+    <link name="${side}_wheel">
+      <visual>
+        <origin rpy="${pi/2} 0 0"/>
+        <geometry><cylinder radius="${R}" length="${wh['width']}"/></geometry>
+        <material name="dark"/>
+      </visual>
+      <!-- Thin contact strip in the tyre middle. With the full width, the simulator
+           grips at the inner edges and the robot turns about 25% too far. -->
+      <collision>
+        <origin rpy="${pi/2} 0 0"/>
+        <geometry><cylinder radius="${R}" length="0.004"/></geometry>
+      </collision>
+      <inertial>
+        <mass value="${ms['wheel']}"/>
+        <inertia ixx="${ms['wheel']*(3*R**2+wh['width']**2)/12}" ixy="0" ixz="0"
+                 iyy="${ms['wheel']*R**2/2}" iyz="0"
+                 izz="${ms['wheel']*(3*R**2+wh['width']**2)/12}"/>
+      </inertial>
+    </link>
+    <joint name="${side}_wheel_joint" type="continuous">
+      <parent link="base_link"/><child link="${side}_wheel"/>
+      <origin xyz="0 ${sign*wh['separation']/2} 0"/>
+      <axis xyz="0 1 0"/>
+    </joint>
+    <gazebo reference="${side}_wheel"><mu1>1.0</mu1><mu2>1.0</mu2></gazebo>
+  </xacro:macro>
+  <xacro:wheel side="left" sign="1"/>
+  <xacro:wheel side="right" sign="-1"/>
+
+  <!-- Caster: modelled as a ball that slides without friction -->
+  <link name="caster">
+    <visual><geometry><sphere radius="${ca['radius']}"/></geometry><material name="white"/></visual>
+    <collision><geometry><sphere radius="${ca['radius']}"/></geometry></collision>
+    <inertial>
+      <mass value="${ms['caster']}"/>
+      <xacro:property name="ci" value="${0.4*ms['caster']*ca['radius']**2}"/>
+      <inertia ixx="${ci}" ixy="0" ixz="0" iyy="${ci}" iyz="0" izz="${ci}"/>
+    </inertial>
+  </link>
+  <joint name="caster_joint" type="fixed">
+    <parent link="base_link"/><child link="caster"/>
+    <origin xyz="${ca['x']} 0 ${ca['radius'] - R}"/>
+  </joint>
+  <gazebo reference="caster_joint"><preserveFixedJoint>true</preserveFixedJoint></gazebo>
+  <gazebo reference="caster"><mu1>0.0</mu1><mu2>0.0</mu2></gazebo>
+
+  <!-- Sensor mounts -->
+  <xacro:macro name="mount" params="name x y z pitch size yaw:=0 back:=0">
+    <link name="${name}">
+      <visual><origin xyz="${-back} 0 0"/><geometry><box size="${size}"/></geometry><material name="white"/></visual>
+    </link>
+    <joint name="${name}_joint" type="fixed">
+      <parent link="base_link"/><child link="${name}"/>
+      <origin xyz="${x} ${y} ${z - R}" rpy="0 ${pitch} ${yaw}"/>
+    </joint>
+  </xacro:macro>
+  <xacro:mount name="camera_link" x="${cam['x']}" y="0" z="${cam['z']}" pitch="${cam['tilt_down']}" yaw="${cam['yaw']}" size="0.008 0.025 0.023"/>
+  <xacro:mount name="imu_link" x="${im['x']}" y="${im['y']}" z="${im['z']}" pitch="0" size="0.02 0.015 0.003"/>
+
+  <gazebo reference="camera_link">
+    <sensor name="camera" type="camera">
+      <topic>/sim/camera</topic>
+      <gz_frame_id>camera_link</gz_frame_id>
+      <update_rate>${cam['fps']}</update_rate>
+      <camera>
+        <horizontal_fov>${cam['hfov']}</horizontal_fov>
+        <image><width>${cam['width']}</width><height>${cam['height']}</height><format>R8G8B8</format></image>
+        <clip><near>0.02</near><far>20</far></clip>
+      </camera>
+    </sensor>
+  </gazebo>
+
+  <xacro:macro name="noise" params="std bias">
+    <noise type="gaussian"><mean>0</mean><stddev>${std}</stddev>
+      <bias_mean>0</bias_mean><bias_stddev>${bias}</bias_stddev></noise>
+  </xacro:macro>
+  <gazebo reference="imu_link">
+    <sensor name="imu" type="imu">
+      <topic>/imu</topic>
+      <gz_frame_id>imu_link</gz_frame_id>
+      <update_rate>100</update_rate>
+      <imu>
+        <angular_velocity>
+          <x><xacro:noise std="${no['gyro_std']}" bias="${no['gyro_bias_std']}"/></x>
+          <y><xacro:noise std="${no['gyro_std']}" bias="${no['gyro_bias_std']}"/></y>
+          <z><xacro:noise std="${no['gyro_std']}" bias="${no['gyro_bias_std']}"/></z>
+        </angular_velocity>
+        <linear_acceleration>
+          <x><xacro:noise std="${no['accel_std']}" bias="0"/></x>
+          <y><xacro:noise std="${no['accel_std']}" bias="0"/></y>
+          <z><xacro:noise std="${no['accel_std']}" bias="0"/></z>
+        </linear_acceleration>
+      </imu>
+    </sensor>
+  </gazebo>
+
+  <!-- Ultrasonic: Gazebo has no sound, so a flat fan of rays covers the beam and
+       ultrasonic_sim_node keeps the shortest one, like the first echo of the real sensor. -->
+  <xacro:macro name="ultrasonic" params="name x y yaw">
+    <xacro:mount name="ultrasonic_${name}" x="${x}" y="${y}" z="${us['z']}" pitch="0" yaw="${yaw}" back="0.0075" size="0.015 0.045 0.02"/>
+    <gazebo reference="ultrasonic_${name}">
+      <sensor name="ultrasonic_${name}" type="gpu_lidar">
+        <topic>/sim/ultrasonic/${name}</topic>
+        <gz_frame_id>ultrasonic_${name}</gz_frame_id>
+        <update_rate>30</update_rate>
+        <lidar>
+          <scan><horizontal><samples>21</samples><resolution>1</resolution>
+            <min_angle>${-us['beam_angle']/2}</min_angle><max_angle>${us['beam_angle']/2}</max_angle></horizontal></scan>
+          <range><min>${us['range_min']}</min><max>${us['range_max']}</max></range>
+        </lidar>
+      </sensor>
+    </gazebo>
+  </xacro:macro>
+  <xacro:ultrasonic name="front" x="${us['front_x']}" y="0" yaw="0"/>
+
+  <!-- Simulated motors. motor_driver_node sends the commands. -->
+  <gazebo>
+    <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+      <left_joint>left_wheel_joint</left_joint>
+      <right_joint>right_wheel_joint</right_joint>
+      <wheel_separation>${wh['separation']}</wheel_separation>
+      <wheel_radius>${R}</wheel_radius>
+      <max_linear_velocity>${mo['max_speed']}</max_linear_velocity>
+      <min_linear_velocity>${-mo['max_speed']}</min_linear_velocity>
+      <max_linear_acceleration>${mo['max_accel']}</max_linear_acceleration>
+      <min_linear_acceleration>${-mo['max_accel']}</min_linear_acceleration>
+      <max_angular_velocity>${mo['max_yaw_rate']}</max_angular_velocity>
+      <min_angular_velocity>${-mo['max_yaw_rate']}</min_angular_velocity>
+      <max_angular_acceleration>${mo['max_yaw_accel']}</max_angular_acceleration>
+      <min_angular_acceleration>${-mo['max_yaw_accel']}</min_angular_acceleration>
+      <topic>/motor/cmd_vel</topic>
+      <odom_topic>/sim/odom</odom_topic>
+      <frame_id>odom</frame_id>
+      <child_frame_id>base_footprint</child_frame_id>
+      <odom_publish_frequency>50</odom_publish_frequency>
+    </plugin>
+    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+      <topic>/joint_states</topic>
+    </plugin>
+    <!-- True pose from the simulator. FOR SCORING ONLY. -->
+    <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
+      <odom_topic>/ground_truth/odom</odom_topic>
+      <odom_frame>world</odom_frame>
+      <robot_base_frame>base_footprint</robot_base_frame>
+      <odom_publish_frequency>50</odom_publish_frequency>
+      <dimensions>3</dimensions>
+    </plugin>
+  </gazebo>
+</robot>

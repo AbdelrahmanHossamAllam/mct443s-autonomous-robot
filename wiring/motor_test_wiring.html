@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Motor test wiring</title>
+<meta name="claude:search" content="Wiring diagram for testing two DC gear motors with an L298N driver and a 12 V battery, without a microcontroller. Buttons for tests A to E redraw the two jumper wires and show which wheel should turn. Also called an H-bridge hookup or circuit drawing.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15161a);--ink:light-dark(#15161a,#f4f4f2);--line:light-dark(#15161a,#8b8d95)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Barlow",system-ui,sans-serif}
+header,main{max-width:1240px;margin:auto;padding:24px 20px}
+header{padding-bottom:0}h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 8px}h2{font-size:24px;margin:0 0 8px}
+p{margin:0;max-width:68ch}
+#tests{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+button{font:600 16px "Barlow",system-ui,sans-serif;min-height:44px;padding:8px 18px;border:2px solid var(--line);background:none;color:inherit;border-radius:6px;cursor:pointer}
+button[aria-pressed=true]{background:#c8202b;border-color:#c8202b;color:#fff}
+button:focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
+#say{font-size:20px;font-weight:600;min-height:3em;max-width:none}
+figure{margin:0;background:#fff;color:#15161a;border:2px solid var(--line);border-radius:8px}
+.scroll{overflow-x:auto}svg{display:block;width:100%;min-width:760px;height:auto}
+figcaption{padding:10px 16px;border-top:1px solid #ccc;font-size:15px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px;margin-top:28px}
+li{margin-bottom:6px}ol,ul{margin:0;padding-left:22px}
+</style></head><body>
+<header><h1>Motor test wiring</h1><p>Battery, L298N and two motors only. Keep the ESP32, Raspberry Pi and buck converter unconnected.</p></header>
+<main>
+<div id="tests" role="group" aria-label="Choose a test"></div>
+<p id="say" aria-live="polite">Test A: no jumper wires. The L298N light turns on and both wheels stay still.</p>
+<figure><div class="scroll">
+<svg viewBox="0 0 1000 620" role="img" aria-label="Left motor to OUT1 and OUT2, right motor to OUT3 and OUT4, battery plus through a fuse to 12V, battery minus to GND" font-family="Barlow,system-ui,sans-serif" font-size="14" fill="#15161a">
+<g id="motors"></g>
+<rect x="320" y="70" width="360" height="310" rx="8" fill="#c8202b"/>
+<rect x="430" y="95" width="140" height="105" fill="#222"/><path d="M450 95v105M470 95v105M490 95v105M510 95v105M530 95v105M550 95v105" stroke="#555" stroke-width="5"/>
+<text x="500" y="232" text-anchor="middle" fill="#fff" font-size="24" font-weight="700">L298N</text>
+<g fill="#1c57b8"><rect x="320" y="115" width="44" height="160"/><rect x="636" y="115" width="44" height="160"/><rect x="332" y="340" width="118" height="40"/></g>
+<g fill="#ddd" stroke="#15161a"><circle cx="336" cy="140" r="8"/><circle cx="336" cy="250" r="8"/><circle cx="664" cy="140" r="8"/><circle cx="664" cy="250" r="8"/><circle cx="350" cy="366" r="8"/><circle cx="391" cy="366" r="8"/><circle cx="432" cy="366" r="8"/></g>
+<g fill="#fff" font-weight="600"><text x="370" y="145">OUT1</text><text x="370" y="255">OUT2</text><text x="630" y="145" text-anchor="end">OUT3</text><text x="630" y="255" text-anchor="end">OUT4</text>
+<g text-anchor="middle"><text x="350" y="332">12V</text><text x="391" y="332">GND</text><text x="432" y="332">5V</text></g></g>
+<rect x="378" y="284" width="26" height="16" rx="3" fill="#111" stroke="#fff"/><text x="411" y="297" fill="#fff">5V regulator jumper: on</text>
+<g id="pins"></g>
+<g fill="none" stroke-width="6" stroke-linejoin="round"><path d="M300 525H350V370" stroke="#e0212d"/><path d="M300 565H386V370" stroke="#15161a"/></g>
+<rect x="338" y="430" width="24" height="54" rx="5" fill="#fff" stroke="#e0212d" stroke-width="3"/><text x="328" y="454" text-anchor="end">5 A fuse</text><text x="328" y="471" text-anchor="end">on the + wire</text>
+<g id="jump" fill="none" stroke-width="5" stroke-linejoin="round"></g>
+<rect x="60" y="495" width="240" height="100" rx="8" fill="#2467c9"/>
+<g fill="#fff" font-weight="700"><text x="76" y="535" font-size="18">12 V battery</text><text x="76" y="560">3 lithium cells</text><text x="278" y="532" font-size="22" text-anchor="middle">+</text><text x="278" y="572" font-size="22" text-anchor="middle">−</text></g>
+<text x="420" y="555" font-size="16" font-weight="600">Connect the battery last. Disconnect it before moving any wire.</text>
+<text x="420" y="580" font-size="15">Follow the names printed on your parts; their positions may differ.</text>
+</svg></div><figcaption>The orange and black jumper wires at the bottom change for each test. The other wires stay the same.</figcaption></figure>
+<div class="two"><section><h2>Before you connect the battery</h2><ol><li>Both wheels are in the air.</li><li>Battery + goes to 12V and battery − goes to GND.</li><li>Only M1 and M2 go to the OUT terminals.</li><li>Each encoder wire end is taped separately.</li><li>The ENA, ENB and 5V regulator jumpers are on.</li></ol></section>
+<section><h2>Disconnect the battery immediately if</h2><ul><li>you see smoke or sparks, or smell burning</li><li>a motor hums but does not turn</li><li>the battery or a wire gets hot</li></ul></section></div>
+</main>
+<script>{
+const $=i=>document.getElementById(i),X={IN1:524,IN2:558,IN3:592,IN4:626};
+const T={A:['','','No jumper wires. The L298N light turns on and both wheels stay still.',''],
+B:['IN1','IN2','IN1 to 5V, IN2 to GND. The left wheel turns.','L'],
+C:['IN2','IN1','IN1 to GND, IN2 to 5V. The left wheel turns the other way.','L'],
+D:['IN3','IN4','IN3 to 5V, IN4 to GND. The right wheel turns.','R'],
+E:['IN4','IN3','IN3 to GND, IN4 to 5V. The right wheel turns the other way.','R']};
+$('pins').innerHTML=['ENA','IN1','IN2','IN3','IN4','ENB'].map((n,i)=>{const x=490+i*34,e=n[0]=='E';return `<text x="${x}" y="340" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">${n}</text><rect x="${x-(e?9:5)}" y="${e?350:356}" width="${e?18:10}" height="${e?26:20}" rx="2" fill="${e?'#111':'#f2c230'}" stroke="#fff"/>`}).join('');
+const motor=(r,on)=>{const m=x=>r?1000-x:x,b=(x,w)=>r?1000-x-w:x,f=on?'#f2c230':'#c9ccd1';
+return `<rect x="${b(22,34)}" y="105" width="34" height="180" rx="8" fill="#25262b"/><rect x="${b(56,16)}" y="187" width="16" height="16" fill="#888"/><rect x="${b(72,88)}" y="135" width="88" height="120" rx="6" fill="${f}" stroke="#15161a"/><text x="${m(116)}" y="190" text-anchor="middle" font-weight="700">${r?'Right':'Left'}</text><text x="${m(116)}" y="208" text-anchor="middle" font-weight="700">motor</text>
+<rect x="${b(160,48)}" y="122" width="48" height="146" fill="#176b4d"/>`+['M1','VCC','C1','C2','GND','M2'].map((n,i)=>{const y=140+i*22,k=n[0]=='M';return `<text x="${m(184)}" y="${y+5}" text-anchor="middle" fill="#fff" font-size="13">${n}</text><path d="M${m(208)} ${y}H${m(k?332:234)}" stroke="${k?(n=='M1'?'#2467c9':'#8a3fb5'):'#999'}" stroke-width="${k?6:3}"/>`+(k?'':`<rect x="${b(232,14)}" y="${y-6}" width="14" height="12" rx="2" fill="#555"/>`)}).join('')+
+`<text x="${m(252)}" y="190" ${r?'text-anchor="end"':''} font-size="13">Encoder:</text><text x="${m(252)}" y="206" ${r?'text-anchor="end"':''} font-size="13">tape ends</text><text x="${m(116)}" y="315" text-anchor="middle" font-size="17" font-weight="700">${on?'Turns':'Still'}</text>`};
+const show=k=>{const [v,g,s,w]=T[k];$('say').textContent=`Test ${k}: ${s}`;
+$('motors').innerHTML=motor(0,w=='L')+motor(1,w=='R');
+$('jump').innerHTML=v?`<path d="M432 370V420H${X[v]}V374" stroke="#f07c00"/><path d="M397 370V455H${X[g]}V374" stroke="#15161a"/><g stroke="none" font-size="15" font-weight="600"><text x="650" y="425" fill="#a84f00">5V to ${v}</text><text x="650" y="460" fill="#15161a">GND to ${g}</text></g>`:`<text x="560" y="425" text-anchor="middle" font-size="15" font-weight="600" fill="#15161a" stroke="none">No jumper wires</text>`;
+document.querySelectorAll('#tests button').forEach(b=>b.setAttribute('aria-pressed',b.id=='t'+k))};
+$('tests').innerHTML=Object.keys(T).map(k=>`<button type="button" id="t${k}">Test ${k}</button>`).join('');
+Object.keys(T).forEach(k=>$('t'+k).addEventListener('click',()=>show(k)));
+show('A')}</script></body></html>

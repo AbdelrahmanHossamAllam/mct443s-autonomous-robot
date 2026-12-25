@@ -1,0 +1,17 @@
+# EKF: joins wheel speed (encoders) with turn rate (gyro).
+# Each row pair in *_config: x y z | roll pitch yaw | vx vy vz | vroll vpitch vyaw | ax ay az
+ekf_localization_node:
+  ros__parameters:
+    frequency: 50.0
+    two_d_mode: true
+    publish_tf: true
+    odom_frame: odom
+    base_link_frame: base_footprint
+    world_frame: odom
+    odom0: /odom
+    odom0_config: [false, false, false, false, false, false,
+                   true, true, false, false, false, true, false, false, false]
+    imu0: /imu
+    # MPU6050 has no compass, so only its turn rate is used, never its orientation
+    imu0_config: [false, false, false, false, false, false,
+                  false, false, false, false, false, true, false, false, false]

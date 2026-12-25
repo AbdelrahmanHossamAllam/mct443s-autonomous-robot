@@ -1,0 +1,107 @@
+# ============================================================================
+# MCT443s AMR - THE ONLY FILE WHERE PHYSICAL VALUES ARE KEPT
+# Status: MEASURED = from the real robot, DECIDED = chosen / from the brief,
+#         ASSUMED = guess, replace it when you measure it.
+# Units: metres, kilograms, radians, seconds.
+# Positions: x = forward from the rear axle, y = left, z = up from the floor.
+# ============================================================================
+chassis:                    # three plastic plates joined by support beams
+  length: 0.20              # MEASURED
+  width: 0.14               # MEASURED
+  height: 0.145             # MEASURED (bottom of lowest plate to top of highest plate)
+  plate_thickness: 0.01     # MEASURED; plates equally spaced, so each gap is 5.75 cm (measured 5)
+  beam_size: 0.008          # ASSUMED (from photo)
+  beam_front_x: 0.13        # ASSUMED (from photo)
+  beam_back_x: -0.04        # ASSUMED (from photo)
+  beam_y: 0.05              # ASSUMED (from photo)
+  axle_to_back: 0.055       # MEASURED
+  ground_clearance: 0.02    # MEASURED
+
+mass:
+  total: 1.8                # MEASURED (with battery)
+  wheel: 0.05               # ASSUMED (each)
+  caster: 0.02              # ASSUMED
+  middle_layer: 0.35        # ASSUMED (boards and wiring)
+  top_layer: 0.55           # ASSUMED (battery and phone holder)
+                            # the bottom layer (motors, drivers) gets the rest
+
+wheels:
+  radius: 0.04              # MEASURED (8 cm diameter, confirmed)
+  width: 0.04               # MEASURED
+  separation: 0.195         # MEASURED (tyre middle to tyre middle)
+
+caster:
+  x: 0.11                   # MEASURED (front of robot)
+  radius: 0.01              # MEASURED
+
+motor:                      # JGA25-370, 12 V
+  max_rpm: 210.0            # DECIDED (datasheet, wheel side)
+  max_speed: 0.8            # DECIDED (speed tuning; motor limit is 0.88. Start at 0.5 on the real robot)
+  max_accel: 1.0            # ASSUMED (m/s^2)
+  max_yaw_rate: 3.0         # ASSUMED (rad/s)
+  max_yaw_accel: 10.0       # ASSUMED (rad/s^2)
+
+encoder:
+  ticks_per_wheel_rev: 1496 # ASSUMED (11 pulses x 34 gear x 4 counting)
+
+camera:                     # 5 MP CSI module, OV5647 type (Pi Camera v1)
+  x: 0.14                   # ASSUMED
+  z: 0.20                   # ASSUMED
+  tilt_down: 0.5236         # ASSUMED (30 degrees)
+  width: 640                # DECIDED (4:3, matches this sensor)
+  height: 480               # DECIDED
+  fps: 30                   # DECIDED
+  hfov: 0.934               # ASSUMED (53.5 degrees, OV5647 standard lens)
+
+imu:                        # MPU6050
+  x: 0.12                   # ASSUMED (from photo: front edge of middle plate)
+  y: 0.0                    # ASSUMED
+  z: 0.10                   # ASSUMED (from photo: on top of middle plate)
+
+ultrasonic:                 # three HC-SR04 (45 x 20 x 15 mm), time of flight
+  # Positions are of the sensor's front tip. Side sensors sit on 25 degree brackets.
+  front_x: 0.160            # ASSUMED (on a bracket ahead of the plates and beams)
+  side_x: 0.168             # ASSUMED (on the same bracket)
+  side_y: 0.053             # ASSUMED (left and right of the middle)
+  z: 0.11                   # ASSUMED (just above the middle plate)
+  side_angle: 0.436         # ASSUMED (25 degrees outwards)
+  beam_angle: 0.262         # DECIDED (datasheet, 15 degrees total)
+  range_min: 0.02           # DECIDED (datasheet)
+  range_max: 4.0            # DECIDED (datasheet)
+  fire_period: 0.06         # DECIDED (datasheet advises 60 ms, front 8.3 Hz, sides 4.2 Hz)
+
+noise:                      # makes the simulated sensors imperfect
+  camera_std: 0.04          # ASSUMED (part of full brightness)
+  camera_delay: 0.20        # ASSUMED (s, camera and Raspberry Pi processing time)
+  gyro_std: 0.01           # ASSUMED (rad/s)
+  gyro_bias_std: 0.01      # ASSUMED (rad/s, left over after calibration)
+  accel_std: 0.04           # ASSUMED (m/s^2)
+  ultrasonic_std: 0.02      # ASSUMED (m)
+  ultrasonic_bad_echo: 0.06 # ASSUMED (chance of a wrong reading)
+  wheel_scale_std: 0.01    # ASSUMED (tyre size error per wheel)
+
+control:                    # Pure Pursuit and speed
+  speed: 0.8                # DECIDED (speed tuning. Start at 0.5 on the real robot)
+  lookahead: 0.40           # DECIDED (m, shortest distance ahead of the rear axle to aim at)
+  lookahead_time: 0.8       # DECIDED (s, at higher speed aim this much time ahead)
+  start_delay: 1.0          # DECIDED (s, wait for sensors to settle)
+  stop_after_finish: 0.30   # DECIDED (stop this far past 10 m)
+  lane_change_length: 1.4   # DECIDED (m of road used to move across one lane)
+  lane_change_shortest: 0.9 # DECIDED (used when the box is already near)
+  max_lost_distance: 1.5    # DECIDED (stop if no tape is seen this far; the last ~0.5 m of track shows none)
+
+obstacle:                   # how ultrasonic distances are used
+  filter_readings: 5        # DECIDED (median of the last 5, survives 2 wrong echoes)
+  trigger_distance: 1.4     # DECIDED (change lane when a box is this near; the beam is
+                            #   still inside our own lane at this distance)
+  min_change_distance: 0.6  # DECIDED (nearer than this there is no room to pass, so stop)
+  side_clear_distance: 1.5  # DECIDED (other lane is blocked if its sensor reads less)
+  stop_distance: 0.35       # DECIDED (brake to stop here if the road stays blocked)
+
+track:                      # box positions build the world only, never used to control
+  lane_width: 0.40          # DECIDED (brief)
+  length: 10.0              # DECIDED (brief)
+  tape_width: 0.02          # ASSUMED (lane measured between tape centres)
+  box_size: 0.30            # ASSUMED
+  box1_x: 4.0               # DECIDED (brief, right lane)
+  box2_x: 8.0               # DECIDED (brief, left lane)

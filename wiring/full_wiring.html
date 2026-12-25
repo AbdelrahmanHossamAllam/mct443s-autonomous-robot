@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Full robot wiring</title>
+<meta name="claude:search" content="Full wiring diagram of a small two-wheel robot: 38-pin ESP32, L298N motor driver, MPU6050 IMU, one HC-SR04 ultrasonic, two encoders, buck converter, Raspberry Pi and Wago connectors. One picture shows every wire, the battery and motors. Buttons highlight one part at a time. Includes a slot map for each Wago and a pin table. Also called a pinout or hookup drawing.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15161a);--ink:light-dark(#15161a,#f4f4f2);--line:light-dark(#15161a,#8b8d95)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Barlow",system-ui,sans-serif}
+main{max-width:1240px;margin:auto;padding:24px 20px}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 8px}h2{font-size:26px;margin:36px 0 8px}
+p{margin:0 0 14px;max-width:70ch}
+#parts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+button{font:600 16px "Barlow",system-ui,sans-serif;min-height:44px;padding:8px 14px;border:2px solid var(--line);background:none;color:inherit;border-radius:6px;cursor:pointer}
+button[aria-pressed=true]{background:#c8202b;border-color:#c8202b;color:#fff}
+button:focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
+figure{margin:0;background:#fff;color:#15161a;border:2px solid var(--line);border-radius:8px}
+.scroll{overflow-x:auto}figure svg{display:block;width:100%;min-width:1150px;height:auto}
+figcaption{padding:10px 16px;border-top:1px solid #ccc;font-size:15px}
+#wagos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.w{background:#fff;color:#15161a;border:2px solid var(--line);border-radius:8px;padding:12px 14px}
+.w h3{margin:0 0 8px;font-size:18px}.w ol{list-style:none;margin:0;padding:0}
+.w li{display:flex;align-items:center;gap:10px;padding:4px 0}
+.w i{flex:none;width:34px;height:20px;border-radius:3px;background:#f07c00;border-left:12px solid}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid #8886}
+li{margin-bottom:6px}.w li{margin:0}
+</style></head><body><main>
+<h1>Full robot wiring</h1>
+<p>Keep the battery and every USB cable unplugged while you wire. Follow the names printed on your boards, because pin positions can differ.</p>
+<div id="parts" role="group" aria-label="Highlight one part"></div>
+<figure><div class="scroll"><svg id="sig" viewBox="-60 0 1450 1155" role="img" aria-label="Every wire on the robot: battery, buck converter, three Wagos, L298N, motors, encoders, ESP32, IMU, one front ultrasonic, Raspberry Pi 5 and webcam" font-family="Barlow,system-ui,sans-serif" font-size="14" fill="#15161a"></svg></div>
+<figcaption>Wires that cross are not joined; they join only inside a Wago. Thick red is 12 V, thin red is 3.3 V, black is ground, thick orange is 5 V. The antenna end of the ESP32 is at the top. The right encoder's C2 wire is connected but has given no signal since 24 December 2026, so the program counts with C1 only.</figcaption></figure>
+<h2>What goes in each Wago</h2>
+<p>Three Wagos: 12 V, common ground and 3.3 V. Pull each wire gently after closing the lever: thin jumper wires can slip out.</p>
+<div id="wagos"></div>
+<h2>Every ESP32 pin</h2>
+<table><thead><tr><th>Part</th><th>Part pin</th><th>ESP32 pin</th></tr></thead><tbody id="rows"></tbody></table>
+<h2>Before you connect power</h2>
+<ol><li>The buck output is measured at 5.0–5.1 V before the Pi is connected to it.</li><li>The L298N's own 5V terminal stays empty.</li><li>The ENA and ENB jumpers are removed from the L298N. The 5V regulator jumper stays on.</li><li>GPIO25 and GPIO13 go to the ENA and ENB pins in line with IN1–IN4. The pins behind them carry 5 V.</li><li>The ultrasonic, IMU and encoders get 3.3 V, never 5 V.</li><li>The ESP32's 5V pin is empty. It gets power through the Pi's USB cable.</li><li>No bare wire touches another wire or a metal part.</li></ol>
+</main><script>{
+const $=i=>document.getElementById(i);
+const L=['3V3','EN','VP 36','VN 39','34','35','32','33','25','26','27','14','12','GND','13','SD2','SD3','CMD','5V'],R=['GND','23','22','TX','RX','21','GND','19','18','5','17','16','4','0','2','15','SD1','SD0','CLK'];
+const Y=i=>400+i*28,C={m:'#23804a',f:'#0b7f8c',i:'#1f5fc4',el:'#b3246f',er:'#6b6a00'};
+const N={m:'L298N and motors',f:'Front ultrasonic',i:'IMU',el:'Left encoder',er:'Right encoder',b:'Battery and buck',v:'All 3.3 V',g:'All ground'};
+// part, part pin, ESP32 pin, path
+const W=[['m','ENA','GPIO25','M210 624H470'],['m','IN1','GPIO26','M210 652H470'],['m','IN2','GPIO27','M210 680H470'],['m','IN3','GPIO32','M210 708H246V568H470'],['m','IN4','GPIO33','M210 736H264V596H470'],['m','ENB','GPIO13','M210 764H246V792H470'],
+['f','Trig','GPIO23','M525 290V303H700V428H630'],['f','Echo','GPIO34','M575 290V316H400V512H470'],
+['i','SCL','GPIO22','M860 470H800V456H630'],['i','SDA','GPIO21','M860 495H770V540H630'],
+['el','C1','GPIO18','M860 660H800V624H630'],['el','C2','GPIO19','M860 685H770V596H630'],
+['er','C1','GPIO16','M860 860H770V708H630'],['er','C2','GPIO17','M860 885H750V680H630']];
+const RED='#e0212d',BLK='#15161a';
+// groups, colour, width, path
+const P=[['b',RED,7,'M70 110V200'],['b m',RED,7,'M60 250V590'],['b',RED,7,'M38 250V275H-20V1040H250'],
+['b g',BLK,7,'M160 110V322H232V965H1265V880'],['m g',BLK,7,'M150 590V345H218V981H1290V880'],['b g',BLK,7,'M250 1075H225V1116H1315V880'],
+['b',"#f07c00",7,'M410 1040H470'],['b g',BLK,7,'M410 1075H470'],
+['v',RED,4,'M470 400H445V358H1200V412H1240'],['g',BLK,4,'M630 400H650V372H1100V640H1240'],
+['f v',RED,4,'M500 170V90H1290V400'],['f g',BLK,4,'M600 170V125H1365V700H1330'],
+['i v',RED,4,'M1060 425H1180V436H1240'],['el v',RED,4,'M1060 615H1160V460H1240'],['er v',RED,4,'M1060 815H1140V484H1240'],
+['i g',BLK,4,'M1060 465H1120V664H1240'],['el g',BLK,4,'M1060 655H1088V688H1240'],['er g',BLK,4,'M1060 855H1240'],
+['m','#2467c9',5,'M45 800V850M145 800V850'],['m','#8a3fb5',5,'M75 800V850M175 800V850']];
+const T=(x,y,t,a='start',z=15,c='#fff')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${z}" font-weight="600" fill="${c}">${t}</text>`;
+const wire=(g,c,w,d)=>`<path class="p" data-p="${g}" d="${d}" fill="none" stroke="#fff" stroke-width="${w+4}"/><path class="p" data-p="${g}" d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`;
+const box=(k,x,y,w,h,c,t)=>`<g class="p" data-p="${k}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${c}"/>${t}</g>`;
+const wago=(x,y,w,h,a,b,g)=>`<g class="p" data-p="${g}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#ff9a2e" stroke="#15161a" stroke-width="2"/>${T(x+w/2,y+h/2-3,a,'middle',15,BLK)}${T(x+w/2,y+h/2+14,b,'middle',15,BLK)}</g>`;
+const us=(k,c)=>box(k+' v g',c-80,170,160,120,C[k],`<circle cx="${c-40}" cy="214" r="17" fill="#ddd"/><circle cx="${c+40}" cy="214" r="17" fill="#ddd"/>`+T(c-50,187,'VCC','middle',14)+T(c+50,187,'GND','middle',14)+T(c,253,N[k],'middle',16)+T(c-25,282,'Trig','middle',14)+T(c+25,282,'Echo','middle',14));
+const side=(k,y,a,b)=>box(k+' v g',860,y,200,120,C[k],T(960,y+24,N[k],'middle',17)+T(870,y+80,a)+T(870,y+105,b)+T(1050,y+35,'VCC','end')+T(1050,y+75,'GND','end'));
+let s=P.map(w=>wire(...w)).join('')+W.map(w=>wire(w[0],C[w[0]],4,w[3])).join('');
+s+=wire('','#15161a',6,'M550 930V1010')+wire('','#15161a',6,'M650 1055H760')+T(562,952,'USB: power and data','start',15,BLK);
+s+=`<rect x="470" y="368" width="160" height="562" rx="8" fill="#22252c"/><rect x="510" y="373" width="80" height="14" fill="#999"/>`+T(550,640,'ESP32S','middle',18)+T(550,659,'V1.1, 38 pins','middle',13);
+const used=new Set(['3V3','GND0',...W.map(w=>w[2].replace('GPIO','').replace('39 (VN)','VN 39'))]);
+[L,R].forEach((a,d)=>a.forEach((n,i)=>{const u=used.has(n)||(d&&!i);s+=`<circle cx="${d?630:470}" cy="${Y(i)}" r="5" fill="${u?'#f2c230':'#777'}"/>`+T(d?619:481,Y(i)+5,n,d?'end':'start',14,u?'#fff':'#9a9da5')}));
+s+=box('m b g',30,590,180,210,'#c8202b',T(60,608,'12V','middle')+T(150,608,'GND','middle')+T(42,680,'L298N','start',20)+T(42,703,'Remove ENA','start',14)+T(42,720,'and ENB','start',14)+T(42,737,'jumpers','start',14)+['ENA','IN1','IN2','IN3','IN4','ENB'].map((n,i)=>T(203,629+i*28,n,'end')).join('')+T(49,792,'OUT1','middle',12)+T(84,792,'OUT2','middle',12)+T(135,792,'OUT3','middle',12)+T(170,792,'OUT4','middle',12));
+[['Left',15],['Right',115]].forEach(([n,x])=>s+=box('m',x,850,90,70,'#555b66',T(x+30,867,'M1','middle',13)+T(x+60,867,'M2','middle',13)+T(x+45,889,n,'middle')+T(x+45,907,'motor','middle')));
+s+=box('b g',30,20,170,90,'#2467c9',T(115,48,'12 V battery','middle',18)+T(115,68,'3 lithium cells','middle',14)+T(70,102,'+','middle',22)+T(160,102,'−','middle',22));
+s+=us('f',550)+side('i',390,'SCL','SDA')+side('el',580,'C1','C2')+side('er',780,'C1','C2');
+s+=box('b g',250,1010,160,90,'#176b4d',T(258,1045,'IN+')+T(258,1080,'IN−')+T(402,1045,'OUT+','end')+T(402,1080,'OUT−','end')+T(330,1064,'Buck','middle',17));
+s+=`<rect x="470" y="1010" width="180" height="90" rx="8" fill="#7a1f4b"/>`+T(478,1045,'5V')+T(478,1080,'GND')+T(580,1050,'Raspberry','middle',18)+T(580,1072,'Pi 5','middle',18)+`<rect x="760" y="1025" width="150" height="60" rx="8" fill="#444"/>`+T(835,1061,'USB webcam','middle',16);
+s+=T(440,1144,'Measure 5.0–5.1 V before connecting the Pi','middle',16,BLK);
+s+=wago(22,200,90,50,'12 V','Wago','b m')+wago(1240,400,90,100,'3.3 V','Wago','v f i el er')+wago(1240,628,90,252,'Ground','Wago','g b m f i el er');
+$('sig').innerHTML=s;
+const show=k=>{document.querySelectorAll('.p').forEach(e=>e.style.opacity=!k||!e.dataset.p||e.dataset.p.split(' ').includes(k)?1:.1);document.querySelectorAll('#parts button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==k))};
+$('parts').innerHTML=[['','All'],...Object.entries(N)].map(([k,n])=>`<button type="button" id="b${k}" data-k="${k}">${n}</button>`).join('');
+document.querySelectorAll('#parts button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.k)));
+$('rows').innerHTML=W.map(w=>`<tr><td>${w[0]=='m'?'L298N':N[w[0]]}</td><td>${w[1]}</td><td>${w[2]}</td></tr>`).join('');
+$('wagos').innerHTML=[['12 V Wago','#e0212d',['Battery +','L298N 12V','Buck IN+']],
+['Ground Wago','#15161a',['Battery −','L298N GND','Buck IN−','ESP32 GND','IMU GND','Left encoder GND','Right encoder GND','Front ultrasonic GND']],
+['3.3 V Wago','#e0212d',['ESP32 3V3','IMU VCC','Left encoder VCC','Right encoder VCC','Front ultrasonic VCC']]
+].map(([n,c,a])=>`<div class="w"><h3>${n}</h3><ol>${a.map(t=>`<li><i style="border-color:${c}"></i>${t}</li>`).join('')}</ol></div>`).join('');
+show('')}</script></body></html>
